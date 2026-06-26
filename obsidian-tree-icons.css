@@ -1,0 +1,329 @@
+body {
+    --icon-size: 19px;
+    --icon-gap: 8px;
+    --title-padding-left: calc(var(--icon-size) + var(--icon-gap));
+
+    --nav-folder-icon-color: currentColor;
+    --nav-file-icon-color: currentColor;
+
+    /*
+    Use Obsidian accent color for the icons instead:
+
+    --nav-folder-icon-color: hsl(var(--accent-h), var(--accent-s), var(--accent-l));
+    --nav-file-icon-color: hsl(var(--accent-h), var(--accent-s), var(--accent-l));
+    */
+}
+
+/* ============================================================
+   Windows Explorer-style tree lines
+   ============================================================ */
+
+.nav-files-container {
+    --win-tree-line-color: color-mix(in srgb, var(--text-muted) 45%, transparent);
+
+    /* distance from parent level to child level */
+    --win-tree-elbow-width: 7px;
+
+    /* horizontal elbow length past the vertical line */
+    --win-tree-connector-to-icon: 3px;
+
+    /* moves horizontal elbow up/down */
+    --win-tree-elbow-y-offset: 4px;
+
+    /* closes tiny 1–2px vertical seam between rows */
+    --win-tree-line-overlap: 2px;
+
+    /* shifts the vertical trunk right, toward the middle of the icon */
+    --win-tree-trunk-x-offset: 7px;
+}
+
+/* Child container: do NOT use border-left here, otherwise hover/selection gets artifacts */
+.nav-files-container .tree-item-children {
+    position: relative;
+    padding-inline-start: var(--win-tree-elbow-width);
+
+    border-inline-start: none;
+    border-left: none;
+    box-shadow: none;
+    background-image: none;
+}
+
+/* Each child item anchors its own tree-line pieces */
+.nav-files-container .tree-item-children>.tree-item {
+    position: relative;
+}
+
+/* Horizontal elbow: vertical trunk -> icon/name */
+.nav-files-container .tree-item-children>.tree-item::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+
+    top: calc(var(--nav-item-size, 24px) / 2 + var(--win-tree-elbow-y-offset));
+
+    left: calc(-1 * var(--win-tree-elbow-width) + var(--win-tree-trunk-x-offset));
+
+    width: calc(var(--win-tree-elbow-width) + var(--win-tree-connector-to-icon));
+
+    border-top: 1px solid var(--win-tree-line-color);
+    z-index: 1;
+}
+
+/* Vertical trunk segment per item */
+.nav-files-container .tree-item-children>.tree-item::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+
+    left: calc(-1 * var(--win-tree-elbow-width) + var(--win-tree-trunk-x-offset));
+
+    top: calc(-1 * var(--win-tree-line-overlap));
+    bottom: calc(-1 * var(--win-tree-line-overlap));
+
+    border-left: 1px solid var(--win-tree-line-color);
+    z-index: 1;
+}
+
+/* Last child: stop vertical line at the elbow without painting over the row background */
+.nav-files-container .tree-item-children>.tree-item:last-child::after {
+    bottom: auto;
+
+    height: calc(var(--nav-item-size, 24px) / 2 + var(--win-tree-elbow-y-offset) + var(--win-tree-line-overlap));
+}
+
+/* ============================================================
+   Row/icon layout
+   ============================================================ */
+
+.nav-files-container .tree-item-self.nav-folder-title,
+.nav-files-container .tree-item-self.nav-file-title {
+    padding-inline-start: 12px;
+}
+
+/* Hide Obsidian's default folder collapse chevron */
+.nav-files-container .tree-item-icon.collapse-icon {
+    display: none;
+}
+
+.nav-folder-title-content,
+.nav-file-title-content {
+    position: relative;
+    padding-left: var(--title-padding-left);
+    display: block;
+}
+
+.nav-folder-title-content::before,
+.nav-file-title-content::before {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-right: 0;
+}
+
+/* ============================================================
+   Folder icons
+   ============================================================ */
+
+/* Closed folder */
+.nav-files-container .tree-item.nav-folder>.tree-item-self .nav-folder-title-content::before {
+    content: "";
+    display: inline-block;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    margin-right: var(--icon-gap);
+    vertical-align: -3px;
+    background-color: var(--nav-folder-icon-color);
+
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/></svg>") center / contain no-repeat;
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/></svg>") center / contain no-repeat;
+}
+
+/* Open folder */
+.nav-files-container .tree-item.nav-folder:not(.is-collapsed)>.tree-item-self .nav-folder-title-content::before {
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2'/></svg>") center / contain no-repeat;
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2'/></svg>") center / contain no-repeat;
+}
+
+/* ============================================================
+   File icon
+   ============================================================ */
+
+.nav-files-container .tree-item.nav-file>.tree-item-self .nav-file-title-content::before {
+    content: "";
+    display: inline-block;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    margin-right: var(--icon-gap);
+    vertical-align: -2px;
+    background-color: var(--nav-file-icon-color);
+
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M8 2v4'/><path d='M12 2v4'/><path d='M16 2v4'/><rect width='16' height='18' x='4' y='4' rx='2'/><path d='M8 10h6'/><path d='M8 14h8'/><path d='M8 18h5'/></svg>") center / contain no-repeat;
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M8 2v4'/><path d='M12 2v4'/><path d='M16 2v4'/><rect width='16' height='18' x='4' y='4' rx='2'/><path d='M8 10h6'/><path d='M8 14h8'/><path d='M8 18h5'/></svg>") center / contain no-repeat;
+}
+
+/* ============================================================
+   Name-based icons
+   ------------------------------------------------------------
+   Override the default folder/file glyph for specific names.
+
+   HOW IT WORKS
+   - Obsidian puts a `data-path` attribute on every row
+     (`.nav-folder-title` / `.nav-file-title`). We match on it.
+   - `[data-path="X"]`  -> exact match. For a ROOT-level item this
+     is just its name (e.g. "Inbox"); for a NESTED item it is the
+     full path from the vault root (e.g. "Work/Projects").
+   - `[data-path$="X"]` -> "ends with" match, so it hits an item of
+     that name at ANY depth (e.g. every "Tasks.md" in any folder).
+
+   IMPORTANT (specificity + masks):
+   - These selectors are deliberately written to be MORE specific
+     than the default folder/file rules above, so they win the
+     cascade. Keep that structure if you add your own.
+   - For FOLDERS we must reset `mask`/`-webkit-mask` to `none`,
+     otherwise the folder-shaped SVG mask clips the emoji. We also
+     clear `background-color` so the emoji shows in full color.
+   - Everything else (size, gap, vertical alignment) is inherited
+     from the default rules, so you only set `content` + the resets.
+   ============================================================ */
+
+/* ---------- Specific FOLDERS (exact name) ---------- */
+
+.nav-files-container .tree-item.nav-folder>.tree-item-self.nav-folder-title[data-path="Inbox"] .nav-folder-title-content::before {
+    content: "⬇️";
+    -webkit-mask: none;
+    mask: none;
+    background-color: transparent;
+}
+
+.nav-files-container .tree-item.nav-folder>.tree-item-self.nav-folder-title[data-path="Clippings"] .nav-folder-title-content::before {
+    content: "📰";
+    -webkit-mask: none;
+    mask: none;
+    background-color: transparent;
+}
+
+.nav-files-container .tree-item.nav-folder>.tree-item-self.nav-folder-title[data-path="Diary"] .nav-folder-title-content::before {
+    content: "📆";
+    -webkit-mask: none;
+    mask: none;
+    background-color: transparent;
+}
+
+.nav-files-container .tree-item.nav-folder>.tree-item-self.nav-folder-title[data-path="Work"] .nav-folder-title-content::before {
+    content: "👨🏼‍💻";
+    -webkit-mask: none;
+    mask: none;
+    background-color: transparent;
+}
+
+.nav-files-container .tree-item.nav-folder>.tree-item-self.nav-folder-title[data-path="Home"] .nav-folder-title-content::before {
+    content: "🏠️";
+    -webkit-mask: none;
+    mask: none;
+    background-color: transparent;
+}
+
+.nav-files-container .tree-item.nav-folder>.tree-item-self.nav-folder-title[data-path="Personal"] .nav-folder-title-content::before {
+    content: "👤";
+    -webkit-mask: none;
+    mask: none;
+    background-color: transparent;
+}
+
+.nav-files-container .tree-item.nav-folder>.tree-item-self.nav-folder-title[data-path="Zettelkasten"] .nav-folder-title-content::before {
+    content: "🧠";
+    -webkit-mask: none;
+    mask: none;
+    background-color: transparent;
+}
+
+.nav-files-container .tree-item.nav-folder>.tree-item-self.nav-folder-title[data-path="Blog"] .nav-folder-title-content::before {
+    content: "🌍";
+    -webkit-mask: none;
+    mask: none;
+    background-color: transparent;
+}
+
+.nav-files-container .tree-item.nav-folder>.tree-item-self.nav-folder-title[data-path="Indexes"] .nav-folder-title-content::before {
+    content: "📜️";
+    -webkit-mask: none;
+    mask: none;
+    background-color: transparent;
+}
+
+.nav-files-container .tree-item.nav-folder>.tree-item-self.nav-folder-title[data-path="Notes"] .nav-folder-title-content::before {
+    content: "📝";
+    -webkit-mask: none;
+    mask: none;
+    background-color: transparent;
+}
+
+.nav-files-container .tree-item.nav-folder>.tree-item-self.nav-folder-title[data-path="selfhostedlab"] .nav-folder-title-content::before {
+    content: "💾";
+    -webkit-mask: none;
+    mask: none;
+    background-color: transparent;
+}
+.nav-files-container .tree-item.nav-folder>.tree-item-self.nav-folder-title[data-path="SERVER2"] .nav-folder-title-content::before {
+    content: "🖥";
+    -webkit-mask: none;
+    mask: none;
+    background-color: transparent;
+}
+
+.nav-files-container .tree-item.nav-folder>.tree-item-self.nav-folder-title[data-path="config"] .nav-folder-title-content::before {
+    content: "⚙️";
+    -webkit-mask: none;
+    mask: none;
+    background-color: transparent;
+}
+
+/* ---------- Specific FILES (exact name) ---------- */
+
+.nav-files-container .tree-item.nav-file>.tree-item-self.nav-file-title[data-path="Dashboard.md"] .nav-file-title-content::before {
+    content: "📋";
+    -webkit-mask: none;
+    mask: none;
+    background-color: transparent;
+}
+
+/* ---------- Pattern matches ("ends with", any depth) ---------- */
+
+/* Any FOLDER whose path ends with "Reference" or "archive" */
+.nav-files-container .tree-item.nav-folder>.tree-item-self.nav-folder-title[data-path$="Reference"] .nav-folder-title-content::before {
+    content: "🗄️";
+    -webkit-mask: none;
+    mask: none;
+    background-color: transparent;
+}
+
+.nav-files-container .tree-item.nav-folder>.tree-item-self.nav-folder-title[data-path$="archive"] .nav-folder-title-content::before {
+    content: "🏛️";
+    -webkit-mask: none;
+    mask: none;
+    background-color: transparent;
+}
+
+/* Any FILE named "Tasks.md", at any level in the vault */
+.nav-files-container .tree-item.nav-file>.tree-item-self.nav-file-title[data-path$="Tasks.md"] .nav-file-title-content::before {
+    content: "☑️";
+    -webkit-mask: none;
+    mask: none;
+    background-color: transparent;
+}
+
+/* ------------------------------------------------------------
+   OPTIONAL: accent-colored (monochrome) named icon instead of
+   an emoji. Uncomment and swap the SVG path for any Lucide icon.
+   This keeps the icon tinted by --nav-folder-icon-color.
+   ------------------------------------------------------------ */
+/*
+.nav-files-container .tree-item.nav-folder>.tree-item-self.nav-folder-title[data-path="Templates"] .nav-folder-title-content::before {
+    content: "";
+    background-color: var(--nav-folder-icon-color);
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='7' height='7' x='3' y='3' rx='1'/><rect width='7' height='7' x='14' y='3' rx='1'/><rect width='7' height='7' x='14' y='14' rx='1'/><rect width='7' height='7' x='3' y='14' rx='1'/></svg>") center / contain no-repeat;
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='7' height='7' x='3' y='3' rx='1'/><rect width='7' height='7' x='14' y='3' rx='1'/><rect width='7' height='7' x='14' y='14' rx='1'/><rect width='7' height='7' x='3' y='14' rx='1'/></svg>") center / contain no-repeat;
+}
+*/
+

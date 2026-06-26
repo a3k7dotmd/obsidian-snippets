@@ -1,0 +1,8 @@
+/* ============================================================
+   Hide folders by name
+   inspired by https: //www.reddit.com/r/ObsidianMD/comments/qyl4jd/hide_attachment_folder/
+   ============================================================ */
+.nav-files-container .tree-item.nav-folder>.tree-item-self.nav-folder-title[data-path*="_resources"],
+.nav-files-container .tree-item.nav-folder>.tree-item-self.nav-folder-title[data-path*="_resources"]+.nav-folder-children {
+    display: none;
+}
